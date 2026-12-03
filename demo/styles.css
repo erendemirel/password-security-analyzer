@@ -237,6 +237,19 @@ body {
   line-height: 1.45;
 }
 
+.reasons p {
+  margin: 0;
+}
+
+.reasons ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.reasons li + li {
+  margin-top: 0.2rem;
+}
+
 .breach[data-pwned="true"] {
   color: var(--danger);
   font-weight: 600;

@@ -31,6 +31,41 @@ function fmt(n) {
   return String(n);
 }
 
+const REASON_TEXT = {
+  sequential_run: "Contains a long sequence like abcd or 1234",
+  constant_gap: "Characters follow a fixed stepping pattern",
+  repeated_chars: "Uses many repeated characters",
+  class_run: "Long stretch of only digits or only letters",
+  tiled_fragment: "Repeats the same short chunk",
+  keyboard_walk: "Looks like adjacent keys on a keyboard",
+  low_variety: "Uses too few different characters",
+  whitespace_only: "Made only of spaces or whitespace",
+  structured_uuid: "Looks like a UUID",
+  structured_mac: "Looks like a MAC address",
+  structured_ipv4: "Looks like an IP address",
+  structured_hex: "Looks like a hex string",
+  structured_date: "Looks like a date",
+  structured_phone: "Looks like a phone number",
+  structured_base64: "Looks like base64 data",
+  known_from_training: "Matches a common password from training data",
+  empty_password: "Password is empty",
+  pwned_password: "Found in known data breaches",
+  model_skipped: "Strength model was skipped",
+  model_unavailable: "Strength model is unavailable",
+};
+
+function reasonText(code) {
+  return REASON_TEXT[code] || String(code).replaceAll("_", " ");
+}
+
+function formatReasons(reasons) {
+  if (!Array.isArray(reasons) || !reasons.length) {
+    return `<p class="reasons">No pattern notes.</p>`;
+  }
+  const items = reasons.map((code) => `<li>${reasonText(code)}</li>`).join("");
+  return `<div class="reasons"><p><strong>Notes</strong></p><ul>${items}</ul></div>`;
+}
+
 function showLoadAlert() {
   loadAlertEl.hidden = false;
   clearTimeout(hideAlertTimer);
@@ -55,7 +90,6 @@ function noteInputPressure() {
 
 function render(r) {
   const label = r.label ?? "none";
-  const reasons = Array.isArray(r.reasons) && r.reasons.length ? r.reasons.join(", ") : "none";
   const breach = r.breach || {};
   const pwned = Boolean(breach.pwned);
 
@@ -77,7 +111,7 @@ function render(r) {
             : "Breach check skipped (offline scoring)."
       }
     </p>
-    <p class="reasons"><strong>reasons:</strong> ${reasons}</p>
+    ${formatReasons(r.reasons)}
   `;
 }
 
