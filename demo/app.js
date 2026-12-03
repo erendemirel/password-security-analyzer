@@ -16,7 +16,7 @@ const recentInputs = [];
 
 const INPUT_WINDOW_MS = 2200;
 const INPUT_BURST_THRESHOLD = 8;
-const ALERT_HOLD_MS = 2200;
+const ALERT_HOLD_MS = 8000;
 
 function setStatus(text = "", state = "") {
   statusEl.textContent = text;
