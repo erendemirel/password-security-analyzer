@@ -58,12 +58,16 @@ function reasonText(code) {
   return REASON_TEXT[code] || String(code).replaceAll("_", " ");
 }
 
-function formatReasons(reasons) {
-  if (!Array.isArray(reasons) || !reasons.length) {
-    return `<p class="reasons">No pattern notes.</p>`;
+function formatReasons(reasons, label) {
+  if (Array.isArray(reasons) && reasons.length) {
+    const items = reasons.map((code) => `<li>${reasonText(code)}</li>`).join("");
+    return `<div class="reasons"><p><strong>Notes</strong></p><ul>${items}</ul></div>`;
   }
-  const items = reasons.map((code) => `<li>${reasonText(code)}</li>`).join("");
-  return `<div class="reasons"><p><strong>Notes</strong></p><ul>${items}</ul></div>`;
+  // Weak/fair can come from the guess estimate alone — pattern detectors may not fire.
+  if (label === "weak" || label === "fair") {
+    return `<div class="reasons"><p><strong>Notes</strong></p><ul><li>Estimated as easy to guess (no specific pattern flags)</li></ul></div>`;
+  }
+  return "";
 }
 
 function showLoadAlert() {
@@ -111,7 +115,7 @@ function render(r) {
             : "Breach check skipped (offline scoring)."
       }
     </p>
-    ${formatReasons(r.reasons)}
+    ${formatReasons(r.reasons, label)}
   `;
 }
 
