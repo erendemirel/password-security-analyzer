@@ -2,15 +2,21 @@ import init, { analyze, analyzeOffline } from "./pkg/psa_wasm.js";
 
 const passwordEl = document.getElementById("password");
 const showEl = document.getElementById("show");
-const autoEl = document.getElementById("auto");
 const hibpEl = document.getElementById("hibp");
-const analyzeBtn = document.getElementById("analyze");
 const statusEl = document.getElementById("status");
 const resultEl = document.getElementById("result");
+const loadAlertEl = document.getElementById("load-alert");
 
 let ready = false;
 let seq = 0;
-let autoTimer = null;
+let scoreTimer = null;
+let hideAlertTimer = null;
+let scoring = false;
+const recentInputs = [];
+
+const INPUT_WINDOW_MS = 2200;
+const INPUT_BURST_THRESHOLD = 8;
+const ALERT_HOLD_MS = 2200;
 
 function setStatus(text, state = "") {
   statusEl.textContent = text;
@@ -23,6 +29,28 @@ function fmt(n) {
   if (typeof n === "number" && n >= 1e6) return n.toExponential(2);
   if (typeof n === "number") return Number.isInteger(n) ? String(n) : n.toFixed(2);
   return String(n);
+}
+
+function showLoadAlert() {
+  loadAlertEl.hidden = false;
+  clearTimeout(hideAlertTimer);
+  hideAlertTimer = setTimeout(() => {
+    loadAlertEl.hidden = true;
+  }, ALERT_HOLD_MS);
+}
+
+function noteInputPressure() {
+  const now = Date.now();
+  recentInputs.push(now);
+  while (recentInputs.length && now - recentInputs[0] > INPUT_WINDOW_MS) {
+    recentInputs.shift();
+  }
+
+  const burst = recentInputs.length >= INPUT_BURST_THRESHOLD;
+  const overlapping = scoring && recentInputs.length >= 3;
+  const hibpBusy = hibpEl.checked && scoring && recentInputs.length >= 2;
+
+  if (burst || overlapping || hibpBusy) showLoadAlert();
 }
 
 function render(r) {
@@ -60,15 +88,11 @@ async function score() {
 
   if (!password) {
     resultEl.hidden = true;
-    setStatus(
-      autoEl.checked
-        ? "Enter a password to analyze."
-        : "Enter a password, then click Analyze."
-    );
+    setStatus("Type a password to see its strength.");
     return;
   }
 
-  analyzeBtn.disabled = true;
+  scoring = true;
   try {
     setStatus(hibpEl.checked ? "Checking (includes HIBP)…" : "Scoring locally…");
     let r;
@@ -81,23 +105,29 @@ async function score() {
     } else {
       r = analyzeOffline(password, false);
     }
-    if (my !== seq) return;
+    if (my !== seq) {
+      showLoadAlert();
+      return;
+    }
     render(r);
     setStatus(hibpEl.checked ? "Scored with live HIBP." : "Scored offline (no network).");
   } catch (err) {
-    if (my !== seq) return;
+    if (my !== seq) {
+      showLoadAlert();
+      return;
+    }
     console.error(err);
     resultEl.hidden = true;
     setStatus(err?.message || String(err), "error");
   } finally {
-    if (ready) analyzeBtn.disabled = false;
+    if (my === seq) scoring = false;
   }
 }
 
-function scheduleAutoScore() {
-  clearTimeout(autoTimer);
-  if (!autoEl.checked || !ready) return;
-  autoTimer = setTimeout(() => {
+function scheduleScore() {
+  clearTimeout(scoreTimer);
+  if (!ready) return;
+  scoreTimer = setTimeout(() => {
     score();
   }, hibpEl.checked ? 400 : 200);
 }
@@ -105,32 +135,21 @@ function scheduleAutoScore() {
 showEl.addEventListener("change", () => {
   passwordEl.type = showEl.checked ? "password" : "text";
 });
-autoEl.addEventListener("change", () => {
-  clearTimeout(autoTimer);
-  if (autoEl.checked) score();
-});
-analyzeBtn.addEventListener("click", () => {
-  score();
+hibpEl.addEventListener("change", () => {
+  scheduleScore();
 });
 passwordEl.addEventListener("input", () => {
-  scheduleAutoScore();
-});
-passwordEl.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    clearTimeout(autoTimer);
-    score();
-  }
+  noteInputPressure();
+  scheduleScore();
 });
 
 try {
   await init();
   ready = true;
-  analyzeBtn.disabled = false;
-  setStatus("Engine ready. Enter a password and click Analyze.");
+  setStatus("Engine ready. Type a password to see its strength.");
+  if (passwordEl.value) scheduleScore();
 } catch (err) {
   console.error(err);
-  analyzeBtn.disabled = true;
   setStatus(
     "Failed to load WASM. Build with scripts/build_demo.sh (or deploy on Netlify).",
     "error"

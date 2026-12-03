@@ -27,22 +27,31 @@
         <h2 id="try-heading" class="visually-hidden">Try a password</h2>
         <label class="field">
           <span>Password</span>
-          <input
-            id="password"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Enter a password…"
-          />
+          <div class="field-input">
+            <input
+              id="password"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Type a password to see its strength…"
+            />
+          </div>
+          <p id="load-alert" class="load-alert" hidden role="status">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M12 3.2 21.5 20H2.5L12 3.2Zm0 4.3-6.4 11h12.8L12 7.5Zm-1 3.7h2v4.2h-2V11.2Zm0 5.5h2V18h-2v-1.3Z"
+              />
+            </svg>
+            <span
+              >Rapid typing can use more CPU or network while scores
+              refresh</span
+            >
+          </p>
         </label>
         <div class="toggles">
           <label class="check">
             <input id="show" type="checkbox" />
             <span>Hide password</span>
-          </label>
-          <label class="check">
-            <input id="auto" type="checkbox" />
-            <span>Analyze as you type</span>
           </label>
           <div class="check-block">
             <label class="check">
@@ -54,7 +63,6 @@
             </p>
           </div>
         </div>
-        <button id="analyze" type="button" class="btn" disabled>Analyze</button>
         <p id="status" class="status" role="status">Loading engine…</p>
         <div id="result" class="result" hidden></div>
       </section>
