@@ -18,7 +18,7 @@ const INPUT_WINDOW_MS = 2200;
 const INPUT_BURST_THRESHOLD = 8;
 const ALERT_HOLD_MS = 2200;
 
-function setStatus(text, state = "") {
+function setStatus(text = "", state = "") {
   statusEl.textContent = text;
   if (state) statusEl.dataset.state = state;
   else delete statusEl.dataset.state;
@@ -88,13 +88,13 @@ async function score() {
 
   if (!password) {
     resultEl.hidden = true;
-    setStatus("Type a password to see its strength.");
+    setStatus();
     return;
   }
 
   scoring = true;
   try {
-    setStatus(hibpEl.checked ? "Checking (includes HIBP)…" : "Scoring locally…");
+    setStatus(hibpEl.checked ? "Checking HIBP…" : "Scoring…");
     let r;
     if (hibpEl.checked) {
       r = await analyze(password, {
@@ -110,7 +110,7 @@ async function score() {
       return;
     }
     render(r);
-    setStatus(hibpEl.checked ? "Scored with live HIBP." : "Scored offline (no network).");
+    setStatus();
   } catch (err) {
     if (my !== seq) {
       showLoadAlert();
@@ -146,7 +146,7 @@ passwordEl.addEventListener("input", () => {
 try {
   await init();
   ready = true;
-  setStatus("Engine ready. Type a password to see its strength.");
+  setStatus();
   if (passwordEl.value) scheduleScore();
 } catch (err) {
   console.error(err);
