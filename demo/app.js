@@ -65,7 +65,7 @@ function formatReasons(reasons, label) {
   }
   // Weak/fair can come from the guess estimate alone — pattern detectors may not fire.
   if (label === "weak" || label === "fair") {
-    return `<div class="reasons"><p><strong>Notes</strong></p><ul><li>Estimated as easy to guess (no specific pattern flags)</li></ul></div>`;
+    return `<div class="reasons"><p><strong>Notes</strong></p><ul><li>Estimated as easy to guess</li></ul></div>`;
   }
   return "";
 }
