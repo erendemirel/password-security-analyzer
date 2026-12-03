@@ -2,6 +2,7 @@ import init, { analyze, analyzeOffline } from "./pkg/psa_wasm.js";
 
 const passwordEl = document.getElementById("password");
 const showEl = document.getElementById("show");
+const autoEl = document.getElementById("auto");
 const hibpEl = document.getElementById("hibp");
 const analyzeBtn = document.getElementById("analyze");
 const statusEl = document.getElementById("status");
@@ -9,6 +10,7 @@ const resultEl = document.getElementById("result");
 
 let ready = false;
 let seq = 0;
+let autoTimer = null;
 
 function setStatus(text, state = "") {
   statusEl.textContent = text;
@@ -58,7 +60,11 @@ async function score() {
 
   if (!password) {
     resultEl.hidden = true;
-    setStatus("Enter a password, then click Analyze.");
+    setStatus(
+      autoEl.checked
+        ? "Enter a password to analyze."
+        : "Enter a password, then click Analyze."
+    );
     return;
   }
 
@@ -88,15 +94,31 @@ async function score() {
   }
 }
 
+function scheduleAutoScore() {
+  clearTimeout(autoTimer);
+  if (!autoEl.checked || !ready) return;
+  autoTimer = setTimeout(() => {
+    score();
+  }, hibpEl.checked ? 400 : 200);
+}
+
 showEl.addEventListener("change", () => {
-  passwordEl.type = showEl.checked ? "text" : "password";
+  passwordEl.type = showEl.checked ? "password" : "text";
+});
+autoEl.addEventListener("change", () => {
+  clearTimeout(autoTimer);
+  if (autoEl.checked) score();
 });
 analyzeBtn.addEventListener("click", () => {
   score();
 });
+passwordEl.addEventListener("input", () => {
+  scheduleAutoScore();
+});
 passwordEl.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
+    clearTimeout(autoTimer);
     score();
   }
 });

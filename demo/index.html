@@ -29,7 +29,7 @@
           <span>Password</span>
           <input
             id="password"
-            type="password"
+            type="text"
             autocomplete="off"
             spellcheck="false"
             placeholder="Enter a password…"
@@ -38,12 +38,21 @@
         <div class="toggles">
           <label class="check">
             <input id="show" type="checkbox" />
-            <span>Show password</span>
+            <span>Hide password</span>
           </label>
           <label class="check">
-            <input id="hibp" type="checkbox" />
-            <span>Check HIBP (network)</span>
+            <input id="auto" type="checkbox" />
+            <span>Analyze as you type</span>
           </label>
+          <div class="check-block">
+            <label class="check">
+              <input id="hibp" type="checkbox" />
+              <span>Check HIBP (leaked passwords database)</span>
+            </label>
+            <p class="hint">
+              HIBP uses only a SHA-1 prefix, the entered password is not sent
+            </p>
+          </div>
         </div>
         <button id="analyze" type="button" class="btn" disabled>Analyze</button>
         <p id="status" class="status" role="status">Loading engine…</p>
